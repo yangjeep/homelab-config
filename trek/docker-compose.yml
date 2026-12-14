@@ -32,6 +32,14 @@ services:
 
     mem_limit: 1g
 
+    # Public resolvers on purpose: the UDM serves LAN-only A records for some
+    # *.yangjeep.net names (e.g. immich -> Caddy .239), which TREK's ssrfGuard
+    # rejects. Public DNS sends TREK through the Cloudflare tunnels instead of
+    # needing ALLOW_INTERNAL_NETWORK=true.
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+
     networks:
       # Normal application traffic leaves through the Pi's lab-facing host route.
       # Docker SNAT makes UniFi see the Pi's lab address as the source.
