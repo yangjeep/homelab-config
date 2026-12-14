@@ -1,0 +1,80 @@
+services:
+  trek:
+    image: mauriceboe/trek:5.3.0
+    container_name: trek
+    restart: always
+
+    # Runs as the Pi's yangjeep user so the host data dirs stay readable for
+    # the nightly snapshot and the TrueNAS pull (see README.md).
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges=true
+    tmpfs:
+      - /tmp:size=128m
+
+    environment:
+      - TZ=America/Los_Angeles
+      - NODE_ENV=production
+      - COOKIE_SECURE=true
+      # Only used on first start to create the admin account.
+      - ADMIN_EMAIL=${TREK_ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${TREK_ADMIN_PASSWORD}
+
+    volumes:
+      # SQLite lives on the Pi's local SSD; never put it on NFS.
+      - /home/yangjeep/data/trek/data:/app/data
+      - /home/yangjeep/data/trek/uploads:/app/uploads
+
+    mem_limit: 1g
+
+    networks:
+      # Normal application traffic leaves through the Pi's lab-facing host route.
+      # Docker SNAT makes UniFi see the Pi's lab address as the source.
+      lab_egress:
+        gw_priority: 1
+      # Private origin path used only by cloudflared -> TREK.
+      tunnel_link:
+        ipv4_address: "172.31.3.10"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-trek
+    restart: always
+
+    command: tunnel run
+
+    environment:
+      - TUNNEL_TOKEN=${CFD_TOKEN}
+
+    networks:
+      # No LAN egress is available on this link.
+      tunnel_link:
+        ipv4_address: "172.31.3.12"
+      # cloudflared's only external path is the DMZ macvlan.
+      dmz_vlan:
+        ipv4_address: "10.25.254.214"
+        mac_address: "8e:2b:5c:41:d0:6a"
+        gw_priority: 1
+
+networks:
+  # Application egress. Docker SNAT sends it out through the Pi's lab
+  # interface, so UniFi applies lab-zone policy.
+  lab_egress:
+    driver: bridge
+
+  # Private transport between cloudflared and TREK. No host/LAN egress.
+  tunnel_link:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: "172.31.3.0/24"
+          gateway: "172.31.3.1"
+
+  # Internet egress for cloudflared is forced through the DMZ macvlan.
+  dmz_vlan:
+    external: true
+    name: dmz_vlan
