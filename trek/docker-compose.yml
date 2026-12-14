@@ -19,6 +19,8 @@ services:
       - TZ=America/Los_Angeles
       - NODE_ENV=production
       - COOKIE_SECURE=true
+      # Public URL; OAuth/MCP discovery (issuer, /mcp resource) is built from it.
+      - APP_URL=https://trek.yangjeep.net
       # Only used on first start to create the admin account.
       - ADMIN_EMAIL=${TREK_ADMIN_EMAIL}
       - ADMIN_PASSWORD=${TREK_ADMIN_PASSWORD}
