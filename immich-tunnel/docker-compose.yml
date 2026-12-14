@@ -1,0 +1,25 @@
+services:
+  # Connector only: Immich itself stays the TrueNAS catalog app.
+  # cloudflared sits on the DMZ and reaches exactly one lab address,
+  # 192.168.253.100:30041, through a single UniFi DMZ -> lab allow rule.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-immich
+    restart: always
+
+    command: tunnel run
+
+    environment:
+      - TUNNEL_TOKEN=${CFD_TOKEN}
+
+    networks:
+      # cloudflared's only network: the DMZ macvlan. No lab bridge.
+      dmz_vlan:
+        ipv4_address: "10.25.254.215"
+        mac_address: "a6:3d:7e:19:c4:52"
+        gw_priority: 1
+
+networks:
+  dmz_vlan:
+    external: true
+    name: dmz_vlan
