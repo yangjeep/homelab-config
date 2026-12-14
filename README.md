@@ -10,6 +10,7 @@ Stacks on the Raspberry Pi (`pi4`):
 | [beszel](beszel/) | Portainer stack | Host/container metrics, Cloudflare Tunnel via DMZ |
 | [homepage](homepage/) | Portainer stack | Dashboard; config mounted from this repo's checkout on the Pi |
 | [trek](trek/) | Portainer stack | Trip planner at trek.yangjeep.net, Cloudflare Tunnel via DMZ; nightly SQLite snapshot pulled by TrueNAS |
+| [immich-tunnel](immich-tunnel/) | Portainer stack | cloudflared only: publishes TrueNAS Immich at immich.yangjeep.net from the DMZ, one UniFi pinhole to .100:30041 |
 | [portainer](portainer/) | `docker compose` in `~/homelab-config/portainer` | HTTPS UI on 9443 only |
 | [grafana-pdc](grafana-pdc/) | `docker compose` in `~/homelab-config/grafana-pdc` | Grafana Cloud PDC agent; needs `.env` from `.env.example` |
 
