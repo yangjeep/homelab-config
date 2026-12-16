@@ -55,10 +55,12 @@ Applied 2026-11-11 from [`../leaselab-local/`](../leaselab-local/). Four boards 
 uids unchanged (`leaselab-cloudflare-workers`, `leaselab-production`, `leaselab-preview`,
 `leaselab-prod`) and file-provisioned into folder `LeaseLab` on `.228`. The Infinity plugin is
 installed with `grafana cli`. The single datasource `leaselab-cloudflare-newacct` reads its bearer
-token from `/etc/grafana/secrets/leaselab-cf-token`. That token is the same leaselab account token
-cloud uses, `grafana-leaselab-analytics-ro` (Analytics Read plus Account Analytics Read). It lives in
-1Password as "Cloudflare - grafana-leaselab-analytics-ro", is piped in with `op read`, and was
-verified on 2026-11-11 (datasource health OK, Production panel returns data). Search Console (`leaselab-gsc`, `leaselab-seo`) stays cloud-only. Cloud keeps the
+token from `/etc/grafana/secrets/leaselab-cf-token`, which Grafana reads only at start. The token is
+the leaselab account token `grafana-leaselab-analytics-ro` (analytics read), stored in 1Password as
+`grafana-leaselab-analytics-ro`. It was replaced on 2026-12-16 because the old one had been deleted
+in Cloudflare; the new one returns Workers data. Cloud was set up with the old token, so check and
+update its copy separately.
+Search Console (`leaselab-gsc`, `leaselab-seo`) stays cloud-only. Cloud keeps the
 LeaseLab alerts; local is dashboards only.
 
 Deploy: copy `provisioning/*/leaselab.yml` into `/etc/grafana/provisioning/` and `dashboards/*.json`

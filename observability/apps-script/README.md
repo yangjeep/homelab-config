@@ -62,15 +62,11 @@ execution journal events to Grafana Cloud. It uses a dedicated private token fil
 `/etc/alloy/grafana-cloud-write-token`; all other node-exporter metrics and journal events are
 dropped before the Cloud writers. Local collection does not depend on Grafana Cloud.
 
-The current OAuth consent grant is in Google Testing mode. It proves the live integration but its
-refresh token is expected to expire after seven days. Publish the consent configuration or replace
-the grant with an approved durable credential before treating this collector as unattended
-long-term coverage; until then, alert on collector freshness rather than assuming permanence.
-
-This happened: the last successful run was 2026-09-20, and on 2026-12-16 Google answered the token
-refresh with `invalid_grant`. The collector logs only `ApiError` for this. To recover, publish the
-OAuth app to Production in Google Cloud Console, authorize again, and replace the refresh-token file
-(same owner, mode 0600).
+The OAuth app is published (In production) and unverified, which is enough for the owner's own use.
+Keep it that way: in Testing mode refresh tokens expire after seven days, which stopped this collector
+from 2026-09-20 to 2026-12-16. If Google answers the refresh with `invalid_grant` again (the collector
+logs only `ApiError`), authorize again and replace the refresh-token file with the same owner and
+mode 0600. Alert on collector freshness rather than assuming the grant is permanent.
 
 ## Verification
 
