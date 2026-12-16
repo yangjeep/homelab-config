@@ -19,6 +19,8 @@ DMZ connector addresses (applied when the updated stacks are deployed):
 | Uptime Kuma | `10.25.254.211` |
 | Beszel | `10.25.254.212` |
 | Homepage | `10.25.254.213` |
+| TREK | `10.25.254.214` |
+| Immich tunnel (connector only) | `10.25.254.215` |
 
 These static addresses are outside the UniFi DHCP pool (`10.25.254.128–10.25.254.192`). Each connector also pins its DMZ MAC to keep its identity stable across recreation. PVE runners continue to use DHCP.
 

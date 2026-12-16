@@ -1,0 +1,8 @@
+[Unit]
+Description=Consistent SQLite snapshot of TREK for the TrueNAS pull
+
+[Service]
+Type=oneshot
+User=yangjeep
+Group=yangjeep
+ExecStart=/usr/local/bin/trek-snapshot.sh

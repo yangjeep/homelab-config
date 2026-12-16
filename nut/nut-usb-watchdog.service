@@ -1,0 +1,12 @@
+[Unit]
+Description=Reset the UPS USB interface when NUT can no longer read it
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/nut-usb-watchdog.sh
+RuntimeDirectory=nut-usb-watchdog
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=180
+# The script's own lines are notice; drop systemd's start/finish line per minute.
+SyslogLevel=notice
+LogLevelMax=notice

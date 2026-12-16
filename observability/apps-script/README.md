@@ -67,6 +67,11 @@ refresh token is expected to expire after seven days. Publish the consent config
 the grant with an approved durable credential before treating this collector as unattended
 long-term coverage; until then, alert on collector freshness rather than assuming permanence.
 
+This happened: the last successful run was 2026-09-20, and on 2026-12-16 Google answered the token
+refresh with `invalid_grant`. The collector logs only `ApiError` for this. To recover, publish the
+OAuth app to Production in Google Cloud Console, authorize again, and replace the refresh-token file
+(same owner, mode 0600).
+
 ## Verification
 
 Run the local suite with:

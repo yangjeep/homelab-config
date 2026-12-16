@@ -28,14 +28,14 @@
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
-        "uid": "leaselab-cloudflare"
+        "uid": "leaselab-cloudflare-newacct"
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
-            "uid": "leaselab-cloudflare"
+            "uid": "leaselab-cloudflare-newacct"
           },
           "type": "json",
           "source": "url",
@@ -46,7 +46,7 @@
             "method": "POST",
             "body_type": "raw",
             "body_content_type": "application/json",
-            "data": "{\"query\":\"query Workers($account: string!, $start: string!, $end: string!) {\\n  viewer {\\n    accounts(filter: {accountTag: $account}) {\\n      workersInvocationsAdaptive(\\n        limit: 500\\n        filter: {\\n          datetime_geq: $start\\n          datetime_leq: $end\\n          scriptName_in: [\\n            \\\"leaselab-worker\\\"\\n            \\\"leaselab-worker-preview\\\"\\n            \\\"leaselab-workflows\\\"\\n            \\\"leaselab-workflows-preview\\\"\\n            \\\"leaselab-email-worker\\\"\\n            \\\"leaselab-email-worker-preview\\\"\\n          ]\\n        }\\n      ) {\\n        sum { requests errors subrequests }\\n        quantiles { cpuTimeP50 cpuTimeP99 }\\n        dimensions { scriptName status }\\n      }\\n    }\\n  }\\n}\\n\",\"variables\":{\"account\":\"280e7379fc5d19bfd9b65ee682896dbe\",\"start\":\"${__timeFrom:date:iso}\",\"end\":\"${__timeTo:date:iso}\"}}"
+            "data": "{\"query\":\"query Workers($account: string!, $start: string!, $end: string!) {\\n  viewer {\\n    accounts(filter: {accountTag: $account}) {\\n      workersInvocationsAdaptive(\\n        limit: 500\\n        filter: {\\n          datetime_geq: $start\\n          datetime_leq: $end\\n          scriptName_in: [\\n            \\\"leaselab-worker\\\"\\n            \\\"leaselab-worker-preview\\\"\\n            \\\"leaselab-workflows\\\"\\n            \\\"leaselab-workflows-preview\\\"\\n            \\\"leaselab-email-worker\\\"\\n            \\\"leaselab-email-worker-preview\\\"\\n          ]\\n        }\\n      ) {\\n        sum { requests errors subrequests }\\n        quantiles { cpuTimeP50 cpuTimeP99 }\\n        dimensions { scriptName status }\\n      }\\n    }\\n  }\\n}\\n\",\"variables\":{\"account\":\"cb1832646d5413d5df781c30f2a7ccc4\",\"start\":\"${__timeFrom:date:iso}\",\"end\":\"${__timeTo:date:iso}\"}}"
           },
           "root_selector": "if ((.errors // []) | length) > 0 then error(\"Cloudflare Workers Analytics returned an error\") else [.data.viewer.accounts[0].workersInvocationsAdaptive[] | {worker:.dimensions.scriptName,environment:(if (.dimensions.scriptName|endswith(\"-preview\")) then \"preview\" else \"production\" end),status:.dimensions.status,requests:.sum.requests,errors:.sum.errors,subrequests:.sum.subrequests,cpu_ms_p50:(.quantiles.cpuTimeP50/1000),cpu_ms_p99:(.quantiles.cpuTimeP99/1000)}] end | map(select(.environment == \"production\"))",
           "columns": [
