@@ -14,6 +14,8 @@ Stacks on the Raspberry Pi (`pi4`):
 | [portainer](portainer/) | `docker compose` in `~/homelab-config/portainer` | HTTPS UI on 9443 only |
 | [grafana-pdc](grafana-pdc/) | `docker compose` in `~/homelab-config/grafana-pdc` | Grafana Cloud PDC agent; needs `.env` from `.env.example` |
 
+On the Proxmox host (`pve-ec200a`): [nut](nut/) resets the UPS's USB interface when NUT can no longer read it.
+
 See [NETWORKING.md](NETWORKING.md) for the Cloudflare Tunnel / DMZ isolation model and verification steps.
 
 Feel free to copy, adapt, and use any stack here for your own setup. Secrets and runtime data are excluded.
