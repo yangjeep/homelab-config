@@ -72,6 +72,56 @@ Order matters. The Grafana script adds `P2 · Service HTTP probe down`. That rul
 node --test observability/grafana/revamp.test.js observability/kuma/revamp.test.js
 ```
 
+## Sense energy → InfluxDB (via Home Assistant)
+
+Live since 2026-12-18. Sense has no local or official API. Its data reaches InfluxDB
+(`192.168.253.235:8086`, v2.10.1 OSS, LXC 912 on PVE) through Home Assistant (`192.168.253.200:8123`).
+There is no custom collector: HA polls about every 60s, which is enough.
+
+```
+Sense cloud → HA Sense integration → HA InfluxDB integration → bucket homeassistant on .235 → Grafana .228
+```
+
+- **Sense in HA:** config entry for monitor `276272`. Active power updates every 60s; day/week/month/year
+  energy trends update every 5 min. Every device Sense infers gets `sensor.<device>_power` plus
+  daily/weekly/monthly/yearly/bill energy sensors. Duplicate names get a numeric suffix
+  (`sensor.dryer_power_2`).
+- **Credentials:** HA's Sense config entry keeps the e-mail, the **plaintext password** and the session
+  tokens in `.storage/core.config_entries`. It does not keep the 2FA code or TOTP seed, so that file alone
+  cannot log in. HA backups still carry the password, so use a password unique to Sense.
+- **InfluxDB side:** the existing `homeassistant` bucket (180-day retention since 2026-12-18; was 30 days. About 200k points/day, roughly 200 MB at 180 days) and `ha-writer` token. HA's
+  integration is imported from `/config/homelab-influxdb.yaml` (`override_measurement: ha_state`, so
+  every entity is one series in `ha_state`, tagged `entity_id`, field `value`).
+- **Filter:** that file keeps its explicit `include.entities` list and adds globs, so devices that Sense
+  detects later are written automatically:
+
+  ```yaml
+  include:
+    entity_globs:
+      - sensor.sense_276272_*     # whole-house power, L1/L2 voltage, energy trends
+      - sensor.*_power            # every device's live power
+      - sensor.*_power_[0-9]*     # duplicate device names
+  ```
+
+  `sensor.sense_*` is too broad: UniFi creates `sensor.sense_n237000724_rx/tx` for the monitor as a
+  network client. The power globs also match a few non-Sense W sensors (smart plugs, two enabled UniFi
+  PoE ports). Disabled entities emit no state, so disabled iBeacon `*_power` (dBm) sensors are not written.
+  Per-device energy sensors are not written; integrate `*_power` in Flux instead.
+- **Dashboard:** `Home - Sense Energy` (uid `home-sense-energy`), file-provisioned on `.228` from
+  `/var/lib/grafana/dashboards/homelab/40 - Home/home-sense-energy.json`. The source of truth is
+  `observability/sense/home-sense-energy.json` in this repo; copy it there with `pct push 910` after edits.
+  Its plan-cost table prices hourly whole-house kWh with the 2026-11-01 RPP commodity prices; update the
+  prices in the Flux when the OEB changes them (every Nov 1 and May 1).
+- **Changing the filter** needs a full HA restart (`ha core restart`), not a reload. Back up the file
+  first; `homelab-influxdb.yaml.bak-20261218-sense` is the pre-Sense version.
+- **Renaming or merging devices in Sense:** a rename keeps the HA entity_id, so the series continues. A
+  merged or deleted device's entity goes unavailable and its series stops.
+- **Re-auth:** if Sense revokes the session, HA raises a re-auth repair. The owner enters the
+  password and a new 2FA code there.
+- **Rejected alternatives:** `luxardolabs/sense-collector` writes to InfluxDB directly, but needs the
+  password **and the TOTP seed** in its env file, which defeats 2FA on that host. A custom
+  `sense_energy` collector would give finer samples, but it is more code to own.
+
 ## Known gaps
 
 - UI text is English. Exceptions: the 17 file-provisioned boards and their two folder names (owned by files on `.228`), and the triage `component` / `signal` label values (owned by the Prometheus rules on `.216`), which still show Chinese in the abnormal-signals table.

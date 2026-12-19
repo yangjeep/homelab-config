@@ -1,0 +1,617 @@
+{
+  "uid": "home-sense-energy",
+  "title": "Home - Sense Energy",
+  "tags": [
+    "homelab",
+    "home",
+    "energy"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 40,
+  "editable": true,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "text",
+      "title": "About this board",
+      "options": {
+        "mode": "markdown",
+        "content": "Sense energy monitor via Home Assistant → InfluxDB (`homeassistant` bucket, `ha_state`, ~60 s). Device rows are Sense's own detections (names like *Heat 10* or *Mystery motor* are Sense guesses). **Plan cost** uses Ontario RPP commodity prices from 2026-11-01 only (TOU 9.1/14.6/18.9¢, ULO 3.7/9.1/14.6/37.7¢, tiered 11.2/13.2¢ with the 1,000 kWh/month winter threshold). It excludes delivery, regulatory, HST and the OER, which are the same on every plan, and ignores statutory holidays."
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Whole-house power",
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:-1h, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id==\"sense_276272_energy\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Always-on",
+      "description": "Sense's estimate of the base load that never turns off.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:-1h, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id==\"always_on_power\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 4,
+        "y": 3,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Today",
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:-6h, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id==\"sense_276272_daily_energy\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 8,
+        "y": 3,
+        "w": 1,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "This month",
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:-6h, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id==\"sense_276272_monthly_energy\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value"
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 0,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Voltage",
+      "description": "",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:-1h, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id =~ /^sense_276272_l[12]_voltage$/) |> map(fn:(r)=>({r with _field: r.entity_id}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "volt",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value_and_name"
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 16,
+        "y": 3,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Whole-house power",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id =~ /^(sense_276272_energy|always_on_power)$/) |> aggregateWindow(every:v.windowPeriod, fn:mean, createEmpty:false) |> map(fn:(r)=>({r with _field: if r.entity_id==\"always_on_power\" then \"Always-on\" else \"Whole house\"}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Plan cost for this time range (commodity only)",
+      "description": "Hourly mean whole-house power → kWh, priced by hour under each RPP plan. Pick a range of several weeks for a meaningful comparison.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\n\nloc = timezone.location(name: \"America/Toronto\")\n\nfrom(bucket: \"homeassistant\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ha_state\" and r._field == \"value\" and r.entity_id == \"sense_276272_energy\")\n  |> aggregateWindow(every: 1h, fn: mean, createEmpty: false, timeSrc: \"_start\", location: loc)\n  |> map(fn: (r) => {\n      h = date.hour(t: r._time, location: loc)\n      wd = date.weekDay(t: r._time, location: loc)\n      m = date.month(t: r._time, location: loc)\n      kwh = r._value / 1000.0\n      weekend = wd == 0 or wd == 6\n      winter = m >= 11 or m <= 4\n      tou = if weekend or h < 7 or h >= 19 then 0.091\n        else if h >= 11 and h < 17 then (if winter then 0.146 else 0.189)\n        else (if winter then 0.189 else 0.146)\n      ulo = if h >= 23 or h < 7 then 0.037\n        else if weekend then 0.091\n        else if h >= 16 and h < 21 then 0.377\n        else 0.146\n      return {_time: r._time, kwh: kwh, tou: kwh * tou, ulo: kwh * ulo}\n    })\n  |> group()\n  |> reduce(identity: {kwh: 0.0, tou: 0.0, ulo: 0.0}, fn: (r, accumulator) => ({kwh: accumulator.kwh + r.kwh, tou: accumulator.tou + r.tou, ulo: accumulator.ulo + r.ulo}))\n  |> map(fn: (r) => {\n      days = float(v: int(v: v.timeRangeStop) - int(v: v.timeRangeStart)) / 86400000000000.0\n      thr = 1000.0 / 30.4 * days\n      tiered = if r.kwh <= thr then r.kwh * 0.112 else thr * 0.112 + (r.kwh - thr) * 0.132\n      return {\"kWh\": r.kwh, \"TOU $\": r.tou, \"ULO $\": r.ulo, \"Tiered $\": tiered}\n    })\n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\$"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currencyUSD"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kWh"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kwatth"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Energy by hour of day (local)",
+      "description": "Weekday 16:00–21:00 is ULO on-peak (37.7¢); 23:00–07:00 is ULO overnight (3.7¢).",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "import \"date\"\nimport \"timezone\"\nloc = timezone.location(name: \"America/Toronto\")\nfrom(bucket:\"homeassistant\") |> range(start:v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id==\"sense_276272_energy\") |> aggregateWindow(every:1h, fn:mean, createEmpty:false, timeSrc:\"_start\", location:loc) |> map(fn:(r)=>({hour: date.hour(t:r._time, location:loc), kwh: r._value/1000.0})) |> group(columns:[\"hour\"]) |> sum(column:\"kwh\") |> group() |> sort(columns:[\"hour\"]) |> map(fn:(r)=>({hour: (if r.hour < 10 then \"0\" else \"\") + string(v:r.hour), kWh: r.kwh}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "hour",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "Average power by device (this range)",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id =~ /_power(_[0-9]+)?$/ and r.entity_id !~ /^(sense_|always_on_power|other_power|plug_|den_|switch_|usw_|udm|access_point|u7_|firehd|nutdev|gvh|telematic)/) |> mean() |> group() |> sort(columns:[\"_value\"], desc:true) |> limit(n:20) |> map(fn:(r)=>({device: r.entity_id, W: r._value}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "continuous-BlYlRd"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": true,
+          "fields": "/^W$/"
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 12
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Device power",
+      "description": "Every device Sense has detected. Click a legend entry to isolate it.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id =~ /_power(_[0-9]+)?$/ and r.entity_id !~ /^(sense_|always_on_power|other_power|plug_|den_|switch_|usw_|udm|access_point|u7_|firehd|nutdev|gvh|telematic)/) |> aggregateWindow(every:v.windowPeriod, fn:mean, createEmpty:false) |> map(fn:(r)=>({r with _field: r.entity_id}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "fillOpacity": 40,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "mean",
+            "max"
+          ],
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Electric vehicle",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "homelab-influxdb"
+          },
+          "query": "from(bucket:\"homeassistant\") |> range(start:v.timeRangeStart, stop:v.timeRangeStop) |> filter(fn:(r)=>r._measurement==\"ha_state\" and r._field==\"value\" and r.entity_id==\"electric_vehicle_power\") |> aggregateWindow(every:v.windowPeriod, fn:mean, createEmpty:false) |> map(fn:(r)=>({r with _field: \"EV\"}))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "custom": {
+            "fillOpacity": 25
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        }
+      },
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "homelab-influxdb"
+      }
+    }
+  ]
+}
