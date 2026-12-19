@@ -107,6 +107,11 @@ Sense cloud → HA Sense integration → HA InfluxDB integration → bucket home
   network client. The power globs also match a few non-Sense W sensors (smart plugs, two enabled UniFi
   PoE ports). Disabled entities emit no state, so disabled iBeacon `*_power` (dBm) sensors are not written.
   Per-device energy sensors are not written; integrate `*_power` in Flux instead.
+- **Dashboard:** `Home - Sense Energy` (uid `home-sense-energy`), file-provisioned on `.228` from
+  `/var/lib/grafana/dashboards/homelab/40 - Home/home-sense-energy.json`. The source of truth is
+  `observability/sense/home-sense-energy.json` in this repo; copy it there with `pct push 910` after edits.
+  Its plan-cost table prices hourly whole-house kWh with the 2026-11-01 RPP commodity prices; update the
+  prices in the Flux when the OEB changes them (every Nov 1 and May 1).
 - **Changing the filter** needs a full HA restart (`ha core restart`), not a reload. Back up the file
   first; `homelab-influxdb.yaml.bak-20261218-sense` is the pre-Sense version.
 - **Renaming or merging devices in Sense:** a rename keeps the HA entity_id, so the series continues. A
