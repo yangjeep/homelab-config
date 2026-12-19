@@ -89,7 +89,7 @@ Sense cloud → HA Sense integration → HA InfluxDB integration → bucket home
 - **Credentials:** HA's Sense config entry keeps the e-mail, the **plaintext password** and the session
   tokens in `.storage/core.config_entries`. It does not keep the 2FA code or TOTP seed, so that file alone
   cannot log in. HA backups still carry the password, so use a password unique to Sense.
-- **InfluxDB side:** the existing `homeassistant` bucket (30-day retention) and `ha-writer` token. HA's
+- **InfluxDB side:** the existing `homeassistant` bucket (180-day retention since 2026-12-18; was 30 days. About 200k points/day, roughly 200 MB at 180 days) and `ha-writer` token. HA's
   integration is imported from `/config/homelab-influxdb.yaml` (`override_measurement: ha_state`, so
   every entity is one series in `ha_state`, tagged `entity_id`, field `value`).
 - **Filter:** that file keeps its explicit `include.entities` list and adds globs, so devices that Sense
