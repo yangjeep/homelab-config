@@ -72,6 +72,44 @@ Order matters. The Grafana script adds `P2 · Service HTTP probe down`. That rul
 node --test observability/grafana/revamp.test.js observability/kuma/revamp.test.js
 ```
 
+## Sense energy → InfluxDB (via Home Assistant)
+
+Decided 2026-12-18, **not yet set up**. Sense has no local or official API. Its data reaches InfluxDB
+(`192.168.253.235:8086`, v2.10.1 OSS) through Home Assistant on NUC6. There is no custom collector:
+HA polls about every 60s, which is enough.
+
+```
+Sense cloud → HA Sense integration → HA InfluxDB integration → InfluxDB .235 → Grafana .228
+```
+
+- **Sense in HA:** Settings → Devices & services → Sense. The owner enters the e-mail, password and
+  2FA code in the HA UI. Active power updates every 60s; day/week/month/year energy trends update every 5 min.
+- **Credentials:** HA's Sense config entry keeps the e-mail, the **plaintext password** and the session
+  tokens in `.storage/core.config_entries`. It does not keep the 2FA code or TOTP seed, so that file alone
+  cannot log in. HA backups still carry the password, so use a password unique to Sense.
+- **Rejected alternatives:** `luxardolabs/sense-collector` writes to InfluxDB directly, but needs the
+  password **and the TOTP seed** in its env file, which defeats 2FA on that host. A custom
+  `sense_energy` collector would give finer samples, but it is more code to own.
+- **InfluxDB:** bucket for HA data plus an API token with write access to that bucket only. HA needs
+  the org **ID** (from `/orgs/<id>` in the UI URL), not the org name.
+- **HA InfluxDB integration:** URL, org ID, bucket and token go in the UI. By default HA writes
+  **every entity**, so limit it in `configuration.yaml` (filters are YAML-only), using the real Sense
+  entity ids from Settings → Entities:
+
+  ```yaml
+  influxdb:
+    include:
+      entity_globs:
+        - sensor.sense_*   # replace with the actual Sense entity ids
+    tags:
+      source: HA
+  ```
+
+- **Verify:** new points in the bucket about once a minute in InfluxDB Data Explorer, then chart from
+  Grafana's existing InfluxDB data source on `.228`.
+- **Re-auth:** if Sense revokes the session, HA raises a re-auth repair. The owner enters the
+  password and a new 2FA code there.
+
 ## Known gaps
 
 - UI text is English. Exceptions: the 17 file-provisioned boards and their two folder names (owned by files on `.228`), and the triage `component` / `signal` label values (owned by the Prometheus rules on `.216`), which still show Chinese in the abnormal-signals table.
