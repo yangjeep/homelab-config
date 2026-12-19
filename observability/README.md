@@ -74,41 +74,48 @@ node --test observability/grafana/revamp.test.js observability/kuma/revamp.test.
 
 ## Sense energy → InfluxDB (via Home Assistant)
 
-Decided 2026-12-18, **not yet set up**. Sense has no local or official API. Its data reaches InfluxDB
-(`192.168.253.235:8086`, v2.10.1 OSS) through Home Assistant on NUC6. There is no custom collector:
-HA polls about every 60s, which is enough.
+Live since 2026-12-18. Sense has no local or official API. Its data reaches InfluxDB
+(`192.168.253.235:8086`, v2.10.1 OSS, LXC 912 on PVE) through Home Assistant (`192.168.253.200:8123`).
+There is no custom collector: HA polls about every 60s, which is enough.
 
 ```
-Sense cloud → HA Sense integration → HA InfluxDB integration → InfluxDB .235 → Grafana .228
+Sense cloud → HA Sense integration → HA InfluxDB integration → bucket homeassistant on .235 → Grafana .228
 ```
 
-- **Sense in HA:** Settings → Devices & services → Sense. The owner enters the e-mail, password and
-  2FA code in the HA UI. Active power updates every 60s; day/week/month/year energy trends update every 5 min.
+- **Sense in HA:** config entry for monitor `276272`. Active power updates every 60s; day/week/month/year
+  energy trends update every 5 min. Every device Sense infers gets `sensor.<device>_power` plus
+  daily/weekly/monthly/yearly/bill energy sensors. Duplicate names get a numeric suffix
+  (`sensor.dryer_power_2`).
 - **Credentials:** HA's Sense config entry keeps the e-mail, the **plaintext password** and the session
   tokens in `.storage/core.config_entries`. It does not keep the 2FA code or TOTP seed, so that file alone
   cannot log in. HA backups still carry the password, so use a password unique to Sense.
+- **InfluxDB side:** the existing `homeassistant` bucket (30-day retention) and `ha-writer` token. HA's
+  integration is imported from `/config/homelab-influxdb.yaml` (`override_measurement: ha_state`, so
+  every entity is one series in `ha_state`, tagged `entity_id`, field `value`).
+- **Filter:** that file keeps its explicit `include.entities` list and adds globs, so devices that Sense
+  detects later are written automatically:
+
+  ```yaml
+  include:
+    entity_globs:
+      - sensor.sense_276272_*     # whole-house power, L1/L2 voltage, energy trends
+      - sensor.*_power            # every device's live power
+      - sensor.*_power_[0-9]*     # duplicate device names
+  ```
+
+  `sensor.sense_*` is too broad: UniFi creates `sensor.sense_n237000724_rx/tx` for the monitor as a
+  network client. The power globs also match a few non-Sense W sensors (smart plugs, two enabled UniFi
+  PoE ports). Disabled entities emit no state, so disabled iBeacon `*_power` (dBm) sensors are not written.
+  Per-device energy sensors are not written; integrate `*_power` in Flux instead.
+- **Changing the filter** needs a full HA restart (`ha core restart`), not a reload. Back up the file
+  first; `homelab-influxdb.yaml.bak-20261218-sense` is the pre-Sense version.
+- **Renaming or merging devices in Sense:** a rename keeps the HA entity_id, so the series continues. A
+  merged or deleted device's entity goes unavailable and its series stops.
+- **Re-auth:** if Sense revokes the session, HA raises a re-auth repair. The owner enters the
+  password and a new 2FA code there.
 - **Rejected alternatives:** `luxardolabs/sense-collector` writes to InfluxDB directly, but needs the
   password **and the TOTP seed** in its env file, which defeats 2FA on that host. A custom
   `sense_energy` collector would give finer samples, but it is more code to own.
-- **InfluxDB:** bucket for HA data plus an API token with write access to that bucket only. HA needs
-  the org **ID** (from `/orgs/<id>` in the UI URL), not the org name.
-- **HA InfluxDB integration:** URL, org ID, bucket and token go in the UI. By default HA writes
-  **every entity**, so limit it in `configuration.yaml` (filters are YAML-only), using the real Sense
-  entity ids from Settings → Entities:
-
-  ```yaml
-  influxdb:
-    include:
-      entity_globs:
-        - sensor.sense_*   # replace with the actual Sense entity ids
-    tags:
-      source: HA
-  ```
-
-- **Verify:** new points in the bucket about once a minute in InfluxDB Data Explorer, then chart from
-  Grafana's existing InfluxDB data source on `.228`.
-- **Re-auth:** if Sense revokes the session, HA raises a re-auth repair. The owner enters the
-  password and a new 2FA code there.
 
 ## Known gaps
 
